@@ -7,17 +7,8 @@ import a2a.helpers as a2a_helpers
 from a2a.server.agent_execution import AgentExecutor, RequestContext
 from a2a.server.events import EventQueue
 from a2a.server.tasks import TaskUpdater
-from a2a.types import (
-    AgentCapabilities,
-    AgentCard,
-    AgentCardSignature,
-    AgentInterface,
-    AgentProvider,
-    AgentSkill,
-    SecurityRequirement,
-    SecurityScheme,
-    TaskState,
-)
+from a2a.types import (AgentCapabilities, AgentCard, AgentCardSignature, AgentInterface, 
+    AgentProvider, AgentSkill, SecurityRequirement, SecurityScheme, TaskState)
 from a2a.utils.constants import PROTOCOL_VERSION_1_0, TransportProtocol
 from a2a.utils.errors import TaskNotFoundError
 

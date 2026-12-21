@@ -14,34 +14,16 @@ from framework.a2a.client.tools import UseA2AAgentTool
 from framework.base.llm import LLM
 from framework.base.tool import AsyncBaseTool, Tool
 from framework.data_structures import (
-    ApprovalResult,
-    ChatMessage,
-    ChatRole,
-    NextStepDecision,
-    RejectedTaskResult,
-    Task,
-    TaskResult,
-    TaskStep,
-    TaskStepResult,
-    ToolCall,
-    ToolCallResult,
-)
+    ApprovalResult, ChatMessage, ChatRole, NextStepDecision, RejectedTaskResult,
+    Task, TaskResult, TaskStep, TaskStepResult, ToolCall, ToolCallResult)
 
 from framework.data_structures.memory import Episode
 from framework.data_structures.skill import SkillScope
-from framework.errors import (
-    LLMAgentError,
-    MaxStepsReachedError,
-    RecordMemoryError,
-    TaskHandlerError,
-)
+from framework.errors import (LLMAgentError, MaxStepsReachedError, RecordMemoryError, TaskHandlerError)
 
 from framework.logger import get_logger
 from framework.memory.memory import Memory
-from framework.skills.constants import (
-    EXPLICIT_SKILL_ACTIVATION_TEMPLATE,
-    EXPLICIT_SKILL_ACTIVATION_WITH_PROMPT_TEMPLATE,
-)
+from framework.skills.constants import (EXPLICIT_SKILL_ACTIVATION_TEMPLATE, EXPLICIT_SKILL_ACTIVATION_WITH_PROMPT_TEMPLATE)
 
 from framework.skills.discovery import discover_skills
 from framework.skills.skill import Skill

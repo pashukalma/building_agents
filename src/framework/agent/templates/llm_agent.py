@@ -1,7 +1,6 @@
 """Prompt templates for LLMAgent (TaskHandler)."""
 from typing import TypedDict
 
-
 from agent.templates.defaults import (
     DEFAULT_A2A_AGENTS_CATALOG,
     DEFAULT_APPROVAL_REJECTION_FEEDBACK,
@@ -17,7 +16,6 @@ from agent.templates.defaults import (
     DEFAULT_SUBAGENTS_CATALOG,
     DEFAULT_SYSTEM_MESSAGE,
 ) 
-
 
 class LLMAgentTemplates(TypedDict):
     """Prompt templates dict for LLMAgent."""
@@ -40,7 +38,6 @@ class LLMAgentTemplates(TypedDict):
     subagents_catalog: str
     # added in ch10
     a2a_agents_catalog: str 
-
 
 default_templates = LLMAgentTemplates(
     system_message=DEFAULT_SYSTEM_MESSAGE,

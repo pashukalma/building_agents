@@ -4,8 +4,8 @@ import warnings
 from abc import ABC, abstractmethod
 from typing import Any
 
-from ..data_structures.memory import Episode, RecallMode
-#from ..errors import MaxReultExceededWarning
+from ..data_structures.memory import Episode, RecallMode 
+from ..errors import MaxReultExceededWarning
 
 class BaseMemoryStore(ABC):
     """

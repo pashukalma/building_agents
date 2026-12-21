@@ -1,11 +1,7 @@
 from typing import Optional, Any
 from typing_extensions import Self
 from a2a.types import AgentCard
-from .constants import (
-    CATALOG_SPEC_TEMPLATE, 
-    CATALOG_INDIVIDUAL_A2A_SKILL_TEMPLATE, 
-    CATALOG_A2A_SKILLS_TEMPLATE)
-
+from .constants import (CATALOG_SPEC_TEMPLATE, CATALOG_INDIVIDUAL_A2A_SKILL_TEMPLATE, CATALOG_A2A_SKILLS_TEMPLATE) 
 from framework.errors import A2AAgentCardMissingInterfaceError
 
 

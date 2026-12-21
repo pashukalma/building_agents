@@ -15,7 +15,6 @@ from framework.tools.utils import validate_tool_call_arguments
 from .spec import A2AAgentSpec
 from .utils import a2a_response_to_tool_call_result
 
-
 # Helper function placeholder for validation or library imports if needed
 def validate_tool_call_arguments(tool_call, schema):
     return None
@@ -24,12 +23,7 @@ class UseA2AAgentTool(AsyncBaseTool):
     """Async tool that dispatches a task to a registered A2A peer agent."""
 
     def __init__(self, a2a_agents_registry: dict[str, A2AAgentSpec]) -> None:
-        """Initialize with a registry of A2A peer agents.
-
-        Args:
-            a2a_agents_registry (dict[str, A2AAgentSpec]): A2A peers to
-                register, keyed by name.
-        """
+        """Initialize with a registry of A2A peer agents."""
         self._a2a_agents_registry = a2a_agents_registry
 
     @property
