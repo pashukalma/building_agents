@@ -3,7 +3,7 @@ import asyncio
 import warnings
 from typing import TYPE_CHECKING
 
-import httpx2
+import httpx
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 # The same timeouts mcp's own default HTTP client uses: short for ordinary
 # requests, long reads so a server-sent-event stream can stay open.
-HTTP_TIMEOUT = httpx2.Timeout(30.0, read=300.0)
+HTTP_TIMEOUT = httpx.Timeout(30.0, read=300.0)
 
 
 class MCPToolProvider:
@@ -72,7 +72,7 @@ class MCPToolProvider:
             # therefore closes; streamable_http_client only manages a client
             # it created itself.
             async with (  # noqa: SIM117
-                httpx2.AsyncClient(
+                httpx.AsyncClient(
                     headers=self.streamable_http_headers,
                     timeout=HTTP_TIMEOUT,
                     follow_redirects=True,

@@ -11,7 +11,7 @@ from .skills import __all__ as _skills_all
 from .tools import *
 from .tools import __all__ as _tool_all
 
-__version__ = VERSION
+__version__ = "0.1.0"
 
 
 __all__ = sorted(

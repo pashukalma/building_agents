@@ -45,14 +45,14 @@ class BaseLLM(ABC):
         """Chat interface accepting history and optional available tools."""
 
     @abstractmethod
-        async def continue_chat_with_tool_results(
-            self,
-            tool_results: Sequence[ToolCallResult] | None = None,
-            chat_history: Sequence[ChatMessage] | None = None,
-            tools: Sequence[Tool] | None = None,
-            **kwargs: Any,
-        ) -> tuple[list[ChatMessage], ChatMessage]:
-            """Continue a chat by submitting tool call results."""
+    async def continue_chat_with_tool_results(
+        self,
+        tool_results: Sequence[ToolCallResult] | None = None,
+        chat_history: Sequence[ChatMessage] | None = None,
+        tools: Sequence[Tool] | None = None,
+        **kwargs: Any,
+    ) -> tuple[list[ChatMessage], ChatMessage]:
+        """Continue a chat by submitting tool call results."""
 
 
 LLM: TypeAlias = BaseLLM

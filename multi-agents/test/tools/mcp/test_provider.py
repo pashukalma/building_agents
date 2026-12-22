@@ -113,7 +113,7 @@ class TestMCPToolProviderSessionAndTools:
         )
         with (
             patch(
-                "framework.tools.mcp.provider.httpx2.AsyncClient",
+                "framework.tools.mcp.provider.httpx.AsyncClient",
                 side_effect=_fake_async_client,
             ),
             patch(
