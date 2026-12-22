@@ -1,16 +1,15 @@
 """Errors for Gemini integration."""
+from framework.errors.core import LLMAgentsFromScratchError
 
-class GeminiIntegrationError(Exception):
+class GeminiIntegrationError(LLMAgentsFromScratchError):
     """Base error for all Gemini integration exceptions."""
-    pass
 
 class DataConversionError(GeminiIntegrationError):
     """Errors related to converting data structures to/from Gemini format."""
-    pass
 
 class StructuredOutputError(GeminiIntegrationError):
     """The model returned no parseable structured output."""
-    pass
+
 
 __all__ = [
     "GeminiIntegrationError",

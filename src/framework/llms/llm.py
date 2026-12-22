@@ -1,139 +1,100 @@
-"""Google Gemini LLM Integration."""
-from typing import Any, Sequence, cast
-from google import genai
+"""Google Gemini (GenAI) API conversion utilities."""
+
+from typing import Any
+
 from google.genai import types
-from google.colab import userdata
 
-from framework.base.llm import LLM, StructuredOutputType
 from framework.base.tool import Tool
-from framework.data_structures.llm import ChatMessage, ChatRole, CompleteResult
-from framework.data_structures.tool import ToolCallResult
-from framework.llms.errors import StructuredOutputError
-from framework.llms.utils import (
-    gemini_candidate_to_chat_message,
-    chat_message_to_gemini_content,
-    tool_to_gemini_tool
-)
+from framework.data_structures.llm import ChatMessage, ChatRole
+from framework.data_structures.tool import ToolCall, ToolCallResult
+from framework.llms.errors import DataConversionError
 
-class GeminiLLM(LLM):
-    """Gemini LLM integration using the official google-genai client."""
 
-    def __init__(
-        self,
-        model: str = "gemini-2.5-flash",
-        *,
-        api_key: str | None = None,
-        **kwargs: Any
-    ) -> None:
-        """
-        Initializes the Gemini client. Reads key from Colab Secrets if not provided.
-        """
-        self.model = model
-        resolved_api_key = api_key or userdata.get('GOOGLE_API_KEY')
-        self.client = genai.Client(api_key=resolved_api_key, **kwargs)
+def gemini_candidate_to_chat_message(candidate: Any) -> ChatMessage:
+    """Convert a Gemini candidate response to a ChatMessage."""
+    content_parts: list[str] = []
+    tool_calls: list[ToolCall] = []
 
-    async def complete(self, prompt: str, **kwargs: Any) -> CompleteResult:
-        """Sends a plain prompt to Gemini and gets a text result."""
-        response = self.client.models.generate_content(
-            model=self.model,
-            contents=prompt,
-            **kwargs
+    if (
+        hasattr(candidate, "content")
+        and candidate.content
+        and candidate.content.parts
+    ):
+        for part in candidate.content.parts:
+            if part.text:
+                content_parts.append(part.text)
+            elif part.function_call:
+                tool_calls.append(
+                    ToolCall(
+                        id=part.function_call.id or "",
+                        tool_name=part.function_call.name,
+                        arguments=(
+                            part.function_call.args
+                            if isinstance(part.function_call.args, dict)
+                            else {}
+                        ),
+                    ),
+                )
+
+    return ChatMessage(
+        role=ChatRole.ASSISTANT,
+        content="".join(content_parts),
+        tool_calls=tool_calls or None,
+    )
+
+
+def chat_message_to_gemini_content(chat_message: ChatMessage) -> types.Content:
+    """Convert a ChatMessage to a Gemini Content object."""
+    role_map = {
+        ChatRole.USER: "user",
+        ChatRole.ASSISTANT: "model",
+        ChatRole.SYSTEM: "user",
+        ChatRole.TOOL: "user",
+    }
+
+    parts: list[types.Part] = []
+    if chat_message.role == ChatRole.TOOL:
+        try:
+            tool_call_result = ToolCallResult.model_validate_json(
+                chat_message.content,
+            )
+        except Exception as e:
+            raise DataConversionError(
+                f"Unable to build ToolCallResult from ChatMessage: {e}",
+            ) from e
+
+        parts.append(
+            types.Part.from_function_response(
+                name=tool_call_result.tool_call_id,
+                response={
+                    "result": tool_call_result.content or "",
+                    "error": tool_call_result.error or "",
+                },
+            ),
         )
-        return CompleteResult(
-            response=response.text or "",
-            prompt=prompt
-        )
+    else:
+        if chat_message.content:
+            parts.append(types.Part.from_text(text=chat_message.content))
+        if chat_message.tool_calls:
+            for tc in chat_message.tool_calls:
+                parts.append(
+                    types.Part.from_function_call(
+                        name=tc.tool_name,
+                        args=tc.arguments,
+                    ),
+                )
 
-    async def structured_output(
-        self,
-        prompt: str,
-        mdl: type[StructuredOutputType],
-        **kwargs: Any,
-    ) -> StructuredOutputType:
-        """Asks Gemini to output content strictly adhering to a Pydantic Model schema."""
-        config = types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=mdl
-        )
-        response = self.client.models.generate_content(
-            model=self.model,
-            contents=prompt,
-            config=config,
-            **kwargs
-        )
-        if not response.text:
-            raise StructuredOutputError(f"No structured payload returned for model {mdl.__name__}.")
-        return mdl.model_validate_json(response.text)
+    return types.Content(
+        role=role_map.get(chat_message.role, "user"),
+        parts=parts,
+    )
 
-    def _prepare_contents_and_system(self, chat_history: Sequence[ChatMessage]) -> tuple[list[types.Content], str | None]:
-        """Separates the system instructions from Gemini conversation contents."""
-        contents = []
-        system_prompts = []
-        for msg in chat_history:
-            if msg.role == ChatRole.SYSTEM:
-                system_prompts.append(msg.content)
-            else:
-                contents.append(chat_message_to_gemini_content(msg))
-        system_instruction = "\n".join(system_prompts) if system_prompts else None
-        return contents, system_instruction
 
-    async def chat(
-        self,
-        input: str,
-        chat_history: Sequence[ChatMessage] | None = None,
-        tools: Sequence[Tool] | None = None,
-        **kwargs: Any,
-    ) -> tuple[ChatMessage, ChatMessage]:
-        """Runs a multi-turn conversation step with system instructions and tools."""
-        history_list = list(chat_history) if chat_history else []
-        contents, system_instruction = self._prepare_contents_and_system(history_list)
-
-        user_msg = ChatMessage(role=ChatRole.USER, content=input)
-        contents.append(chat_message_to_gemini_content(user_msg))
-
-        config_args = {}
-        if system_instruction:
-            config_args["system_instruction"] = system_instruction
-        if tools:
-            config_args["tools"] = [tool_to_gemini_tool(t) for t in tools]
-
-        config = types.GenerateContentConfig(**config_args) if config_args else None
-
-        response = self.client.models.generate_content(
-            model=self.model,
-            contents=contents,
-            config=config,
-            **kwargs
-        )
-        assistant_msg = gemini_candidate_to_chat_message(response.candidates[0])
-        return user_msg, assistant_msg
-
-    async def continue_chat_with_tool_results(
-        self,
-        tool_call_results: Sequence[ToolCallResult],
-        chat_history: Sequence[ChatMessage],
-        tools: Sequence[Tool] | None = None,
-        **kwargs: Any,
-    ) -> tuple[list[ChatMessage], ChatMessage]:
-        """Submits tool returns back into the conversation context to keep execution moving."""
-        tool_messages = [ChatMessage.from_tool_call_result(tc) for tc in tool_call_results]
-        full_history = list(chat_history) + tool_messages
-
-        contents, system_instruction = self._prepare_contents_and_system(full_history)
-
-        config_args = {}
-        if system_instruction:
-            config_args["system_instruction"] = system_instruction
-        if tools:
-            config_args["tools"] = [tool_to_gemini_tool(t) for t in tools]
-
-        config = types.GenerateContentConfig(**config_args) if config_args else None
-
-        response = self.client.models.generate_content(
-            model=self.model,
-            contents=contents,
-            config=config,
-            **kwargs
-        )
-        assistant_msg = gemini_candidate_to_chat_message(response.candidates[0])
-        return tool_messages, assistant_msg
+def tool_to_gemini_tool(tool: Tool) -> types.Tool:
+    """Convert a BaseTool or AsyncBaseTool to a Gemini Tool object."""
+    declaration = types.FunctionDeclaration(
+        name=tool.name,
+        description=tool.description,
+        parameters=tool.parameters_json_schema,
+    )
+    return types.Tool(function_declarations=[declaration])

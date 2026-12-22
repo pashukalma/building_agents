@@ -14,17 +14,32 @@ from framework.a2a.client.tools import UseA2AAgentTool
 from framework.base.llm import LLM
 from framework.base.tool import AsyncBaseTool, Tool
 from framework.data_structures import (
-    ApprovalResult, ChatMessage, ChatRole, NextStepDecision, RejectedTaskResult,
-    Task, TaskResult, TaskStep, TaskStepResult, ToolCall, ToolCallResult)
-
+    ApprovalResult,
+    ChatMessage,
+    ChatRole,
+    NextStepDecision,
+    RejectedTaskResult,
+    Task,
+    TaskResult,
+    TaskStep,
+    TaskStepResult,
+    ToolCall,
+    ToolCallResult,
+)
 from framework.data_structures.memory import Episode
 from framework.data_structures.skill import SkillScope
-from framework.errors import (LLMAgentError, MaxStepsReachedError, RecordMemoryError, TaskHandlerError)
-
+from framework.errors import (
+    LLMAgentError,
+    MaxStepsReachedError,
+    RecordMemoryError,
+    TaskHandlerError,
+)
 from framework.logger import get_logger
 from framework.memory.memory import Memory
-from framework.skills.constants import (EXPLICIT_SKILL_ACTIVATION_TEMPLATE, EXPLICIT_SKILL_ACTIVATION_WITH_PROMPT_TEMPLATE)
-
+from framework.skills.constants import (
+    EXPLICIT_SKILL_ACTIVATION_TEMPLATE,
+    EXPLICIT_SKILL_ACTIVATION_WITH_PROMPT_TEMPLATE,
+)
 from framework.skills.discovery import discover_skills
 from framework.skills.skill import Skill
 from framework.skills.tools import UseSkillTool
@@ -109,7 +124,7 @@ class LLMAgent:
         return list(self.tools_registry.values())
 
     def add_tool(self, tool: Tool) -> Self:
-        """Add a tool to the agents tool set."""
+        """Add a tool to the agent's tool set."""
         if tool.name in self.tools_registry:
             raise LLMAgentError(f"Tool with name {tool.name} already exists.")
         self.tools_registry[tool.name] = tool
@@ -157,7 +172,7 @@ class LLMAgent:
             # added in ch09
             self._use_subagent_tool: "UseSubAgentTool | None"
             if self.llm_agent.subagents_registry:
-                from llm_agents_from_scratch.subagents.tools import (  # noqa: PLC0415
+                from framework.subagents.tools import (  # noqa: PLC0415
                     UseSubAgentTool,
                 )
 
@@ -271,7 +286,7 @@ class LLMAgent:
                     self.llm_agent.templates[
                         "step_rollout_chat_message"
                     ].format(
-                        actor=(" " if role == ChatRole.TOOL else " ")
+                        actor=("  " if role == ChatRole.TOOL else " ")
                         + role.value,
                         content=content,
                     ),
@@ -585,7 +600,6 @@ class LLMAgent:
             )
             if self.rollout:
                 self.rollout += "\n\n" + formatted_step
-
             else:
                 self.rollout = formatted_step
 
@@ -730,7 +744,7 @@ class LLMAgent:
         )
 
         async def _process_loop() -> None:
-            """The processing loop for the task handler execute its task."""
+            """The processing loop for the task handler to execute its task."""
             self.logger.info(f"🚀 Starting task: {task.instruction}")
             step_result: (
                 TaskStepResult

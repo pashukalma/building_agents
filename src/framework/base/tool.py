@@ -1,99 +1,54 @@
-''' Base Tool Class '''
+"""Base Tool Class."""
+
 from abc import ABC, abstractmethod
 from typing import Any, TypeAlias
 
-from framework.data_structures.tool import (ToolCall, ToolCallResult)
+from framework.data_structures.tool import ToolCall, ToolCallResult
 
-class BaseTool(ABC):
-    """
-    Abstract Base Class for all synchronous executable tools on the platform.
-    """
+
+class _ToolMetadataBase(ABC):
+    """Shared abstract metadata properties for sync and async tools."""
+
     @property
     @abstractmethod
     def name(self) -> str:
-        """
-        Returns the unique name of the tool.
-        """
-        pass
+        """Return the unique name of the tool."""
 
     @property
     @abstractmethod
     def description(self) -> str:
-        """
-        Returns a detailed description of what the tool does and its behavior.
-        """
-        pass
+        """Return a detailed description of what the tool does."""
 
     @property
     @abstractmethod
     def parameters_json_schema(self) -> dict[str, Any]:
-        """
-        Returns the JSON Schema defining the expected parameters for this tool.
-        """
-        pass
+        """Return the JSON Schema defining the expected parameters."""
+
+
+class BaseTool(_ToolMetadataBase):
+    """Abstract Base Class for all synchronous executable tools."""
 
     @abstractmethod
     def __call__(
         self,
         tool_call: ToolCall,
         *args: Any,
-        **kwargs: Any
+        **kwargs: Any,
     ) -> ToolCallResult:
-        """
-        Executes the tool with the arguments provided in the ToolCall object.
+        """Execute the tool with the arguments in ``tool_call``."""
 
-        Args:
-            tool_call (ToolCall): The tool call execution payload containing the arguments.
 
-        Returns:
-            ToolCallResult: The outcome result of the execution.
-        """
-        pass
-
-class AsyncBaseTool(ABC):
-    """
-    Abstract Base Class for all asynchronous executable tools on the platform.
-    """
-    @property
-    @abstractmethod
-    def name(self) -> str:
-        """
-        Returns the unique name of the tool.
-        """
-        pass
-
-    @property
-    @abstractmethod
-    def description(self) -> str:
-        """
-        Returns a detailed description of what the tool does and its behavior.
-        """
-        pass
-
-    @property
-    @abstractmethod
-    def parameters_json_schema(self) -> dict[str, Any]:
-        """
-        Returns the JSON Schema defining the expected parameters for this tool.
-        """
-        pass
+class AsyncBaseTool(_ToolMetadataBase):
+    """Abstract Base Class for all asynchronous executable tools."""
 
     @abstractmethod
     async def __call__(
         self,
         tool_call: ToolCall,
         *args: Any,
-        **kwargs: Any
+        **kwargs: Any,
     ) -> ToolCallResult:
-        """
-        Executes the tool asynchronously with the arguments provided in the ToolCall object.
+        """Asynchronously execute the tool with the arguments in ``tool_call``."""
 
-        Args:
-            tool_call (ToolCall): The tool call execution payload containing the arguments.
-
-        Returns:
-            ToolCallResult: The outcome result of the asynchronous execution.
-        """
-        pass
 
 Tool: TypeAlias = BaseTool | AsyncBaseTool

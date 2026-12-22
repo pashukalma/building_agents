@@ -1,8 +1,19 @@
-from typing import Optional, Any
-from typing_extensions import Self
+"""A2AAgentSpec — specification for a registered A2A peer agent."""
+
+from xml.sax.saxutils import escape
+
+from a2a.client import A2ACardResolver
 from a2a.types import AgentCard
-from .constants import (CATALOG_SPEC_TEMPLATE, CATALOG_INDIVIDUAL_A2A_SKILL_TEMPLATE, CATALOG_A2A_SKILLS_TEMPLATE) 
+import httpx
+from typing_extensions import Self
+
 from framework.errors import A2AAgentCardMissingInterfaceError
+
+from .constants import (
+    CATALOG_A2A_SKILLS_TEMPLATE,
+    CATALOG_INDIVIDUAL_A2A_SKILL_TEMPLATE,
+    CATALOG_SPEC_TEMPLATE,
+)
 
 
 class A2AAgentSpec:
@@ -41,7 +52,7 @@ class A2AAgentSpec:
         headers: dict[str, str] | None = None,
         timeout: float | None = 60.0,
     ) -> Self:
-        """Builds a spec from an ``AgentCard`` already in hand."""
+        """Build a spec from an ``AgentCard`` already in hand."""
         if not agent_card.supported_interfaces:
             raise A2AAgentCardMissingInterfaceError(
                 f"AgentCard '{agent_card.name}' declares no "
@@ -63,7 +74,7 @@ class A2AAgentSpec:
         agent_card_path: str | None = None,
         timeout: float | None = 60.0,
     ) -> Self:
-        """Fetches the peer's ``AgentCard`` from ``url``, then builds a spec."""
+        """Fetch the peer's ``AgentCard`` from ``url``, then build a spec."""
         async with httpx.AsyncClient(
             headers=headers,
             timeout=timeout,
@@ -89,12 +100,14 @@ class A2AAgentSpec:
         skills_block = ""
         if self.agent_card.skills:
             entries = "\n".join(
-                CATALOG_INDIVIDUAL_A2A_SKILL_TEMPLATE.format(name=skill.name)
+                CATALOG_INDIVIDUAL_A2A_SKILL_TEMPLATE.format(
+                    name=escape(skill.name),
+                )
                 for skill in self.agent_card.skills
             )
             skills_block = CATALOG_A2A_SKILLS_TEMPLATE.format(skills=entries)
         return CATALOG_SPEC_TEMPLATE.format(
-            name=self.name,
-            description=self.agent_card.description,
+            name=escape(self.name),
+            description=escape(self.agent_card.description),
             skills=skills_block,
         )

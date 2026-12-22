@@ -1,9 +1,12 @@
 """Tools for Skills activation."""
+
 import json
 from typing import Any
+from xml.sax.saxutils import escape
 
 from ..base.tool import BaseTool
 from ..data_structures import ToolCall, ToolCallResult
+from ..errors import SkillValidationError
 from .constants import ACTIVATION_CONTENT_TEMPLATE, SKILL_RESOURCES_TEMPLATE
 from .skill import Skill
 
@@ -34,9 +37,9 @@ class UseSkillTool(BaseTool):
     def description(self) -> str:
         """Description of the skill activation tool."""
         return (
-            "Load and activate a skill by name, returning its full"
-            " instructions. Only call this tool with a skill name from"
-            " the <available_skills> catalog."
+            "Load and activate a skill by name, returning its full "
+            "instructions. Only call this tool with a skill name from "
+            "the <available_skills> catalog."
         )
 
     @property
@@ -57,14 +60,14 @@ class UseSkillTool(BaseTool):
         skill_resources = (
             SKILL_RESOURCES_TEMPLATE.format(
                 files="\n".join(
-                    f"  <file>{r.as_posix()}</file>" for r in resources
+                    f"  <file>{escape(r.as_posix())}</file>" for r in resources
                 ),
             )
             if resources
             else ""
         )
         return ACTIVATION_CONTENT_TEMPLATE.format(
-            name=skill.frontmatter.name,
+            name=escape(skill.frontmatter.name),
             body=skill.read_body(),
             skill_dir=skill.location.parent.as_posix(),
             skill_resources=skill_resources,
@@ -100,7 +103,20 @@ class UseSkillTool(BaseTool):
                 ),
                 error=True,
             )
-        content = self._build_skill_content(skill_name)
+
+        try:
+            content = self._build_skill_content(skill_name)
+        except SkillValidationError as e:
+            return ToolCallResult(
+                tool_call_id=tool_call.id_,
+                content=json.dumps(
+                    {
+                        "error_type": e.__class__.__name__,
+                        "message": str(e),
+                    },
+                ),
+                error=True,
+            )
 
         return ToolCallResult(
             tool_call_id=tool_call.id_,

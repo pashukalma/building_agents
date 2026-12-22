@@ -13,6 +13,7 @@ from .constants import (
 )
 from .spec import SubAgentSpec
 
+
 def general_subagent(
     llm: LLM,
     name: str = GENERAL_NAME,
@@ -29,11 +30,12 @@ def general_subagent(
         ),
         builder=LLMAgentBuilder(
             llm=llm,
-            tools=DEFAULT_TOOLS,
+            tools=list(DEFAULT_TOOLS),
             memories=memories,
         ),
         max_steps=max_steps,
     )
+
 
 def explore_subagent(
     llm: LLM,

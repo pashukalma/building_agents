@@ -1,7 +1,8 @@
 """Prompt templates for LLMAgent (TaskHandler)."""
+
 from typing import TypedDict
 
-from agent.templates.defaults import (
+from .defaults import (
     DEFAULT_A2A_AGENTS_CATALOG,
     DEFAULT_APPROVAL_REJECTION_FEEDBACK,
     DEFAULT_GET_NEXT_INSTRUCTION_PROMPT,
@@ -15,10 +16,12 @@ from agent.templates.defaults import (
     DEFAULT_STEP_ROLLOUT_CONTENT_TOOL_CALL_REQUEST,
     DEFAULT_SUBAGENTS_CATALOG,
     DEFAULT_SYSTEM_MESSAGE,
-) 
+)
+
 
 class LLMAgentTemplates(TypedDict):
     """Prompt templates dict for LLMAgent."""
+
     system_message: str
     # for task handler
     get_next_step: str
@@ -37,7 +40,8 @@ class LLMAgentTemplates(TypedDict):
     # added in ch09
     subagents_catalog: str
     # added in ch10
-    a2a_agents_catalog: str 
+    a2a_agents_catalog: str
+
 
 default_templates = LLMAgentTemplates(
     system_message=DEFAULT_SYSTEM_MESSAGE,
@@ -59,4 +63,3 @@ default_templates = LLMAgentTemplates(
     # added in ch10
     a2a_agents_catalog=DEFAULT_A2A_AGENTS_CATALOG,
 )
-

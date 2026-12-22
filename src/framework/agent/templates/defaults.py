@@ -37,7 +37,7 @@ DECISION CRITERIA:
   final answer → kind="final_result"
 - When in doubt, choose "next_step"
 
-CRITICAL: Statements like "I need to call monte_carlo_estimate" mean the task
+CRITICAL: Statements like "I need to call some_tool" mean the task
 is NOT complete. Generate a next_step instruction for the assistant to execute
 that tool call.
 
@@ -85,14 +85,11 @@ one, call the `from_scratch__use_skill` tool with the skill name.
 DEFAULT_MEMORIES_BLOCK = """The following are memories from past episodes or
 task executions.
 
-IMPORTANT: If a recalled <episode> covers the same or a similar task, use its
-result directly rather than repeating tool calls, unless explicitly instructed
-otherwise.
-
 <warning>
 Review these carefully: apply any lessons or insights to
 inform your approach, and if a past <episode> covers the same task, use its
-result directly unless instructed otherwise.
+result directly rather than repeating tool calls, unless explicitly instructed
+otherwise.
 </warning>
 
 <memories>

@@ -1,33 +1,41 @@
 """Functions for skill discovery."""
-import warnings
-from pathlib import Path
 
-import yaml
+from pathlib import Path
+import warnings
+
 from pydantic import ValidationError
+import yaml
 
 from ..data_structures.skill import SkillFrontmatter, SkillScope
-from ..errors import (EmptySkillBodyError, InvalidFrontmatterError, MissingSkillMdError, 
-    NameMismatchWarning, NameTooLongWarning, SkillShadowedWarning, SkillSkippedWarning, 
-    SkillValidationError, SkillValidationWarning) 
+from ..errors import (
+    EmptySkillBodyError,
+    InvalidFrontmatterError,
+    MissingSkillMdError,
+    NameMismatchWarning,
+    NameTooLongWarning,
+    SkillShadowedWarning,
+    SkillSkippedWarning,
+    SkillValidationError,
+    SkillValidationWarning,
+)
 from .constants import MAX_NAME_LENGTH
 from .skill import Skill
 from .utils import get_skills_path
 
 
 def validate_skill_dir(
-    dir: Path,
+    skill_dir: Path,
 ) -> tuple[SkillFrontmatter, list[SkillValidationWarning]]:
     """Validate a directory as a skill directory."""
     skill_warnings: list[SkillValidationWarning] = []
-    skill_md_path = dir / "SKILL.md"
+    skill_md_path = skill_dir / "SKILL.md"
     if not skill_md_path.is_file():
         raise MissingSkillMdError(
-            f"Missing SKILL.md file in skill directory: {dir}",
+            f"Missing SKILL.md file in skill directory: {skill_dir}",
         )
 
     try:
-        with open(skill_md_path, "r", encoding="utf-8") as f:
-            skill_md = f.read()
+        skill_md = skill_md_path.read_text(encoding="utf-8")
     except OSError as e:
         raise SkillValidationError(
             f"Failed to read SKILL.md at {skill_md_path}: {e}",
@@ -36,6 +44,8 @@ def validate_skill_dir(
     try:
         _, frontmatter_str, body = skill_md.split("---", 2)
         frontmatter_data = yaml.safe_load(frontmatter_str)
+        if not isinstance(frontmatter_data, dict):
+            raise ValueError("Frontmatter must be a YAML mapping.")
         frontmatter = SkillFrontmatter.model_validate(frontmatter_data)
     except (ValueError, ValidationError, yaml.YAMLError) as e:
         raise InvalidFrontmatterError(str(e)) from e
@@ -43,11 +53,11 @@ def validate_skill_dir(
     if not body.strip():
         raise EmptySkillBodyError
 
-    if frontmatter.name != dir.name:
+    if frontmatter.name != skill_dir.name:
         skill_warnings.append(
             NameMismatchWarning(
                 f"Skill name '{frontmatter.name}' does not match "
-                f"directory name '{dir.name}'.",
+                f"directory name '{skill_dir.name}'.",
             ),
         )
 
@@ -55,8 +65,8 @@ def validate_skill_dir(
         skill_warnings.append(
             NameTooLongWarning(
                 f"Skill name '{frontmatter.name}' is {len(frontmatter.name)} "
-                f" characters long, which exceeds the maximum allowed length of"
-                f" {MAX_NAME_LENGTH}.",
+                f"characters long, which exceeds the maximum allowed length of "
+                f"{MAX_NAME_LENGTH}.",
             ),
         )
 
@@ -75,7 +85,6 @@ def discover_skills(scopes: list[SkillScope]) -> dict[str, Skill]:
             if not skill_dir.is_dir():
                 continue
 
-            # validate dir is an actual Skill dir
             try:
                 frontmatter, skill_warnings = validate_skill_dir(skill_dir)
             except SkillValidationError as e:
@@ -92,16 +101,16 @@ def discover_skills(scopes: list[SkillScope]) -> dict[str, Skill]:
             if frontmatter.name in skills:
                 shadowed_scope = skills[frontmatter.name].scope
                 warnings.warn(
-                    f"Skill '{frontmatter.name}' ({scope.value} scope)"
-                    f" shadows an existing skill of the same name"
-                    f" ({shadowed_scope.value} scope).",
+                    f"Skill '{frontmatter.name}' ({scope.value} scope) "
+                    f"shadows an existing skill of the same name "
+                    f"({shadowed_scope.value} scope).",
                     SkillShadowedWarning,
                     stacklevel=2,
                 )
             skills[frontmatter.name] = Skill(
                 frontmatter=frontmatter,
                 location=(skill_dir / "SKILL.md").resolve(),
-                scope=scope,  # type: ignore[arg-type]
+                scope=scope,
             )
 
     return skills

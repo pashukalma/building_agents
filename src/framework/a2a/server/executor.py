@@ -1,13 +1,23 @@
 """LLMAgentA2AExecutor — wraps inbound A2A tasks for an LLMAgent."""
+
 import asyncio
+from typing import Any
 
 import a2a.helpers as a2a_helpers
 from a2a.server.agent_execution import AgentExecutor, RequestContext
 from a2a.server.events import EventQueue
 from a2a.server.tasks import TaskUpdater
-from a2a.types import (AgentCapabilities, AgentCard, AgentCardSignature, AgentInterface, 
-    AgentProvider, AgentSkill, SecurityRequirement, SecurityScheme, TaskState,)
-
+from a2a.types import (
+    AgentCapabilities,
+    AgentCard,
+    AgentCardSignature,
+    AgentInterface,
+    AgentProvider,
+    AgentSkill,
+    SecurityRequirement,
+    SecurityScheme,
+    TaskState,
+)
 from a2a.utils.constants import PROTOCOL_VERSION_1_0, TransportProtocol
 from a2a.utils.errors import TaskNotFoundError
 
@@ -15,46 +25,20 @@ from framework.agent.llm_agent import LLMAgent
 from framework.data_structures import Task
 
 
-""" 
-from data_structures import Task
-
-class AgentCapabilities(BaseModel):
-    streaming: bool = False
-
-class AgentInterface(BaseModel):
-    url: str
-    protocol_binding: str
-    protocol_version: str
-
-class AgentProvider(BaseModel):
-    pass
-
-class AgentSkill(BaseModel):
-    name: str
-
-class SecurityRequirement(BaseModel):
-    pass
-
-class SecurityScheme(BaseModel):
-    pass
-
-class AgentCardSignature(BaseModel):
-    pass
-
-class TaskState:
-    TASK_STATE_UNKNOWN = 0
-    TASK_STATE_COMPLETED = 1
-    TASK_STATE_INPUT_REQUIRED = 2
-    TASK_STATE_WORKING = 3
-    TASK_STATE_FAILED = 4  
-""" 
-
 class LLMAgentA2AExecutor(AgentExecutor):
-    def __init__(self, agent: Any) -> None:
+    """A2A executor that runs an ``LLMAgent`` task to completion."""
+
+    def __init__(self, agent: LLMAgent) -> None:
+        """Initialize the executor with an ``LLMAgent`` instance."""
         self.agent = agent
         self._task_handlers: dict[str, Any] = {}
 
-    async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
+    async def execute(
+        self,
+        context: RequestContext,
+        event_queue: EventQueue,
+    ) -> None:
+        """Execute an inbound A2A request and publish the final artifact."""
         if context.current_task:
             a2a_task = context.current_task
         else:
@@ -75,7 +59,9 @@ class LLMAgentA2AExecutor(AgentExecutor):
         except Exception as e:
             await updater.update_status(
                 TaskState.TASK_STATE_FAILED,
-                message=updater.new_agent_message([a2a_helpers.new_text_part(str(e))])
+                message=updater.new_agent_message(
+                    [a2a_helpers.new_text_part(str(e))],
+                ),
             )
             return
         finally:
@@ -83,26 +69,37 @@ class LLMAgentA2AExecutor(AgentExecutor):
 
         await updater.add_artifact(
             parts=[a2a_helpers.new_text_part(result.content)],
-            name="task_result"
+            name="task_result",
         )
         await updater.complete()
 
-    async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:
+    async def cancel(
+        self,
+        context: RequestContext,
+        event_queue: EventQueue,
+    ) -> None:
+        """Cancel an in-flight A2A task."""
         if context.task_id is None or context.context_id is None:
-            raise ValueError("RequestContext is missing a task_id or context_id.")
-        task_handler = self._task_handlers.get(context.task_id)
+            raise ValueError(
+                "RequestContext is missing a task_id or context_id.",
+            )
+        task_handler = self._task_handlers.pop(context.task_id, None)
         if task_handler is None:
-            raise TaskNotFoundError(f"No in-flight task found for id '{context.task_id}'.")
+            raise TaskNotFoundError(
+                f"No in-flight task found for id '{context.task_id}'.",
+            )
 
         updater = TaskUpdater(event_queue, context.task_id, context.context_id)
         await updater.cancel()
-        task_handler.background_task.cancel()
-        try:
-            await task_handler.background_task
-        except asyncio.CancelledError:
-            pass
+        if task_handler._background_task is not None:
+            task_handler.background_task.cancel()
+            try:
+                await task_handler.background_task
+            except asyncio.CancelledError:
+                pass
         if not task_handler.done():
             task_handler.cancel()
+
 
 def build_agent_card(
     name: str,
@@ -115,15 +112,16 @@ def build_agent_card(
     security_schemes: dict[str, SecurityScheme] | None = None,
     security_requirements: list[SecurityRequirement] | None = None,
     signatures: list[AgentCardSignature] | None = None,
-    icon_url: str | None = None
+    icon_url: str | None = None,
 ) -> AgentCard:
+    """Build a non-streaming A2A ``AgentCard``."""
     return AgentCard(
         supported_interfaces=[
             AgentInterface(
                 url=url,
                 protocol_binding=TransportProtocol.JSONRPC,
-                protocol_version=PROTOCOL_VERSION_1_0
-            )
+                protocol_version=PROTOCOL_VERSION_1_0,
+            ),
         ],
         default_input_modes=["text/plain"],
         default_output_modes=["text/plain"],
@@ -137,5 +135,5 @@ def build_agent_card(
         security_schemes=security_schemes,
         security_requirements=security_requirements,
         signatures=signatures,
-        icon_url=icon_url
+        icon_url=icon_url,
     )

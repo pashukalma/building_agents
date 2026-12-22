@@ -1,6 +1,7 @@
 """Skill construct."""
 
 from pathlib import Path
+from xml.sax.saxutils import escape, quoteattr
 
 from ..data_structures.skill import SkillFrontmatter, SkillScope
 from ..errors import (
@@ -13,12 +14,13 @@ from .constants import CATALOG_SKILL_TEMPLATE, OPTIONAL_SUBDIRS
 
 class Skill:
     """A skill that can be discovered and activated by an LLM agent."""
+
     def __init__(
         self,
         frontmatter: SkillFrontmatter,
         location: Path,
         scope: SkillScope,
-    ):
+    ) -> None:
         """Instantiate a Skill."""
         self.frontmatter = frontmatter
         self.location = location
@@ -27,8 +29,7 @@ class Skill:
     def read_body(self) -> str:
         """Return body content as string."""
         try:
-            with open(self.location, "r", encoding="utf-8") as f:
-                skill_md = f.read()
+            skill_md = self.location.read_text(encoding="utf-8")
         except OSError as e:
             raise SkillValidationError(
                 f"Failed to read SKILL.md at {self.location}: {e}",
@@ -52,13 +53,15 @@ class Skill:
         for subdir in OPTIONAL_SUBDIRS:
             p = skill_dir / subdir
             if p.is_dir():
-                files.extend(sorted(p.iterdir()))
-        return [f.relative_to(skill_dir) for f in files if f.is_file()]
+                files.extend(
+                    sorted(f for f in p.rglob("*") if f.is_file()),
+                )
+        return [f.relative_to(skill_dir) for f in files]
 
     def catalog(self) -> str:
-        """Returns XML structured string for cataloging skill."""
+        """Return an XML-structured string for cataloging this skill."""
         return CATALOG_SKILL_TEMPLATE.format(
-            name=self.frontmatter.name,
-            description=self.frontmatter.description,
-            location=self.location.as_posix(),
+            name=escape(self.frontmatter.name),
+            description=escape(self.frontmatter.description),
+            location=escape(self.location.as_posix()),
         )

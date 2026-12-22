@@ -1,5 +1,7 @@
 """SubAgentSpec — specification for a named subagent."""
 
+from xml.sax.saxutils import escape
+
 from framework.agent import LLMAgentBuilder
 from framework.data_structures.skill import SkillScope
 
@@ -41,6 +43,6 @@ class SubAgentSpec:
     def catalog(self) -> str:
         """Return XML entry for this spec in the subagents catalog."""
         return CATALOG_SPEC_TEMPLATE.format(
-            name=self.name,
-            description=self.description,
+            name=escape(self.name),
+            description=escape(self.description),
         )

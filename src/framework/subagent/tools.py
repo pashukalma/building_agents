@@ -4,11 +4,12 @@ import json
 from typing import Any
 
 from framework.base.tool import AsyncBaseTool
-from framework.data_structures import (Task, ToolCall, ToolCallResult)
+from framework.data_structures import Task, ToolCall, ToolCallResult
 from framework.logger import current_subagent_name
 from framework.tools.utils import validate_tool_call_arguments
 
 from .spec import SubAgentSpec
+
 
 class UseSubAgentTool(AsyncBaseTool):
     """Async tool that dispatches a task to a registered subagent."""
@@ -34,16 +35,17 @@ class UseSubAgentTool(AsyncBaseTool):
     @property
     def parameters_json_schema(self) -> dict[str, Any]:
         """JSON schema for tool parameters."""
+        name_schema: dict[str, Any] = {
+            "type": "string",
+            "description": "Name of the subagent to dispatch the task to.",
+        }
+        if self._subagents_registry:
+            name_schema["enum"] = sorted(self._subagents_registry)
+
         return {
             "type": "object",
             "properties": {
-                "name": {
-                    "type": "string",
-                    "enum": sorted(self._subagents_registry),
-                    "description": (
-                        "Name of the subagent to dispatch the task to."
-                    ),
-                },
+                "name": name_schema,
                 "task": {
                     "type": "string",
                     "description": "The task instruction for the subagent.",
@@ -71,9 +73,6 @@ class UseSubAgentTool(AsyncBaseTool):
 
         subagent_name: str = tool_call.arguments["name"]
         task_instruction: str = tool_call.arguments["task"]
-        # Schema validation above already constrains `name` to this exact
-        # registry, so this should never raise KeyError under normal
-        # circumstances.
         spec = self._subagents_registry[subagent_name]
         token = current_subagent_name.set(subagent_name)
         try:
