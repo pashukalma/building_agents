@@ -1,4 +1,10 @@
-from .default import PythonInterpreterTool, ReadFileTool
+from .default import (
+    DEFAULT_TOOLS,
+    HumanInputTool,
+    PythonInterpreterTool,
+    ReadFileTool,
+    SharedConsoleHumanInputTool,
+)
 from .mcp import MCPTool, MCPToolProvider
 from .pydantic_function import AsyncPydanticFunctionTool, PydanticFunctionTool
 from .simple_function import AsyncSimpleFunctionTool, SimpleFunctionTool
@@ -13,6 +19,9 @@ __all__ = [
     "AsyncPydanticFunctionTool",
     "PydanticFunctionTool",
     # default
+    "DEFAULT_TOOLS",
+    "HumanInputTool",
     "ReadFileTool",
     "PythonInterpreterTool",
+    "SharedConsoleHumanInputTool",
 ]

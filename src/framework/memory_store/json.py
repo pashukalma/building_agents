@@ -1,11 +1,22 @@
 """JSONL-file-backed episodic memory store."""
 
+from datetime import datetime, timezone
+import os
 from pathlib import Path
+import tempfile
 from typing import Any
 
 from framework.base.memory_store import BaseMemoryStore
 from framework.data_structures.memory import Episode, RecallMode
 from framework.errors import EpisodeNotFoundError
+
+
+def _as_utc(dt: datetime) -> datetime:
+    """Normalize a datetime to UTC so naive and aware timestamps compare cleanly."""
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
 
 class JSONMemoryStore(BaseMemoryStore):
     """Episodic memory store backed by a JSONL file on disk."""
@@ -25,22 +36,23 @@ class JSONMemoryStore(BaseMemoryStore):
     def _load(self) -> list[Episode]:
         if not self.path.exists():
             return []
-        with open(self.path) as f:
+        with open(self.path, encoding="utf-8") as f:
             return [
                 Episode.model_validate_json(line) for line in f if line.strip()
             ]
 
     async def write(self, episode: Episode) -> None:
         """Persist an episode to the store."""
-        self._episodes.append(episode)
-        with open(self.path, "a") as f:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.path, "a", encoding="utf-8") as f:
             f.write(episode.model_dump_json() + "\n")
+        self._episodes.append(episode)
 
     async def _read_recent(self, n: int) -> list[Episode]:
         """Return the N most recently recorded episodes."""
         return sorted(
             self._episodes,
-            key=lambda e: e.completed_at,
+            key=lambda e: _as_utc(e.completed_at),
             reverse=True,
         )[:n]
 
@@ -55,7 +67,7 @@ class JSONMemoryStore(BaseMemoryStore):
         if total > 0:
             by_time = sorted(
                 self._episodes,
-                key=lambda e: e.completed_at,
+                key=lambda e: _as_utc(e.completed_at),
             )
             oldest = by_time[0]
             newest = by_time[-1]
@@ -69,10 +81,18 @@ class JSONMemoryStore(BaseMemoryStore):
             )
         return "\n".join(lines)
 
-    def _rewrite_jsonl(self) -> None:
-        with open(self.path, "w") as f:
-            for ep in self._episodes:
-                f.write(ep.model_dump_json() + "\n")
+    def _rewrite_jsonl(self, episodes: list[Episode]) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=self.path.parent,
+            delete=False,
+        ) as tmp_file:
+            for ep in episodes:
+                tmp_file.write(ep.model_dump_json() + "\n")
+            tmp_path = tmp_file.name
+        os.replace(tmp_path, self.path)
 
     async def delete(self, id_: str) -> None:
         """Delete an episode by its unique identifier."""
@@ -84,15 +104,18 @@ class JSONMemoryStore(BaseMemoryStore):
             raise EpisodeNotFoundError(
                 f"Episode '{id_}' not found in JSONMemoryStore.",
             )
-        self._episodes.pop(idx)
-        self._rewrite_jsonl()
+        updated = self._episodes[:idx] + self._episodes[idx + 1 :]
+        self._rewrite_jsonl(updated)
+        self._episodes = updated
 
     async def update(self, episode: Episode) -> None:
         """Replace an existing episode with an updated version."""
         for i, ep in enumerate(self._episodes):
             if ep.id_ == episode.id_:
-                self._episodes[i] = episode
-                self._rewrite_jsonl()
+                updated = list(self._episodes)
+                updated[i] = episode
+                self._rewrite_jsonl(updated)
+                self._episodes = updated
                 return
         raise EpisodeNotFoundError(
             f"Episode '{episode.id_}' not found in JSONMemoryStore.",

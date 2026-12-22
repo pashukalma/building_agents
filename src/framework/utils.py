@@ -1,9 +1,7 @@
 """Utils for framework."""
 
 from importlib.util import find_spec
-
 from framework.errors import MissingExtraError
-
 
 def check_extra_was_installed(extra: str, packages: str | list[str]) -> None:
     """Checks if extra is installed.

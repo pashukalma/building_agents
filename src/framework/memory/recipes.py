@@ -1,10 +1,11 @@
 """Standard memory recipes for common episodic memory patterns."""
+
 from pathlib import Path
+
 from framework.base.llm import BaseLLM
 from framework.data_structures.memory import Episode
 from framework.memory.memory import Memory
-from framework.memory_stores.json import JSONMemoryStore
-from framework.memory_stores.qdrant.store import (QdrantMemoryStore)
+from framework.memory_stores import JSONMemoryStore, QdrantMemoryStore
 
 _REFLECTION_TEMPLATE = """\
 You just completed the following task.
@@ -16,12 +17,14 @@ In one sentence, what is the key lesson or actionable insight from this \
 experience that would help with similar tasks in the future?\
 """
 
+
 def recency_memory(
     path: Path,
     max_results: int = 5,
 ) -> Memory:
-    """Return a recency-based episodic memory backed by a JSONL file."""
+    """Return a recency-based episodic memory backed by a JSONL directory."""
     return Memory(store=JSONMemoryStore(dir=path, max_results=max_results))
+
 
 def similarity_memory(
     collection: str = "episodes",
@@ -35,22 +38,30 @@ def similarity_memory(
         ),
     )
 
+
 def reflective_memory(
     llm: BaseLLM,
     collection: str = "episodes",
     max_results: int = 5,
     template: str | None = None,
 ) -> Memory:
-    """Return a reflective episodic memory backed by Qdrant."""
+    """Return a reflective episodic memory backed by Qdrant.
+
+    If provided, `template` should include `{instruction}` and `{result}`
+    placeholders.
+    """
     reflection_template = template or _REFLECTION_TEMPLATE
 
     async def _reflect(episode: Episode) -> str:
-        # an episode that ended in an error has no result; reflect on the
-        # error instead
+        # An episode that ended in an error has no result; reflect on the
+        # error instead.
         result = (
             episode.result.content
             if episode.result is not None
-            else f"The task failed with an error: {episode.error}"
+            else (
+                "The task failed with an error: "
+                f"{Episode._error_as_text(episode.error)}"
+            )
         )
         prompt = reflection_template.format(
             instruction=episode.task.instruction,

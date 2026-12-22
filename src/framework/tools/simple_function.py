@@ -1,4 +1,5 @@
 """Simple Function Tool."""
+
 import inspect
 import json
 from typing import Any, Awaitable, Callable, get_type_hints
@@ -14,7 +15,7 @@ def function_signature_to_json_schema(func: Callable) -> dict[str, Any]:
     type_hints = get_type_hints(func)  # resolves forward references
     python_to_json_schema_type = {
         str: "string",
-        int: "number",
+        int: "integer",
         float: "number",
         dict: "object",
         list: "array",
@@ -46,7 +47,7 @@ def function_signature_to_json_schema(func: Callable) -> dict[str, Any]:
         properties[param.name] = this_params_json_schema
 
         # check if param is required
-        if param.default == inspect._empty:
+        if param.default is inspect.Parameter.empty:
             required.append(param.name)
 
     return {
@@ -56,7 +57,48 @@ def function_signature_to_json_schema(func: Callable) -> dict[str, Any]:
     }
 
 
-class SimpleFunctionTool(BaseTool):
+def _format_tool_error(exc: Exception) -> str:
+    """Serialize an execution exception into a JSON error payload."""
+    return json.dumps(
+        {
+            "error_type": exc.__class__.__name__,
+            "message": f"Internal error while executing tool: {exc}",
+        },
+    )
+
+
+class _SimpleFunctionToolBase:
+    """Shared metadata and schema properties for simple function tools."""
+
+    func: Callable[..., Any]
+    _desc: str | None
+
+    def __init__(
+        self,
+        func: Callable[..., Any],
+        desc: str | None = None,
+    ) -> None:
+        """Initialize shared simple function tool attributes."""
+        self.func = func
+        self._desc = desc
+
+    @property
+    def name(self) -> str:
+        """Name of function tool."""
+        return self.func.__name__
+
+    @property
+    def description(self) -> str:
+        """Description of what this function tool does."""
+        return self._desc or self.func.__doc__ or f"Tool for {self.func.__name__}"
+
+    @property
+    def parameters_json_schema(self) -> dict[str, Any]:
+        """JSON schema for tool parameters."""
+        return function_signature_to_json_schema(self.func)
+
+
+class SimpleFunctionTool(_SimpleFunctionToolBase, BaseTool):
     """Simple function calling tool.
 
     Turn a Python function into a tool for an LLM. Uses manual validation for
@@ -69,25 +111,7 @@ class SimpleFunctionTool(BaseTool):
         desc: str | None = None,
     ) -> None:
         """Initialize a SimpleFunctionTool."""
-        self.func = func
-        self._desc = desc
-
-    @property
-    def name(self) -> str:
-        """Name of function tool."""
-        return self.func.__name__
-
-    @property
-    def description(self) -> str:
-        """Description of what this function tool does."""
-        return (
-            self._desc or self.func.__doc__ or f"Tool for {self.func.__name__}"
-        )
-
-    @property
-    def parameters_json_schema(self) -> dict[str, Any]:
-        """JSON schema for tool parameters."""
-        return function_signature_to_json_schema(self.func)
+        super().__init__(func, desc)
 
     def __call__(
         self,
@@ -107,16 +131,11 @@ class SimpleFunctionTool(BaseTool):
             )
 
         try:
-            # execute the function
             res = self.func(**tool_call.arguments)
         except Exception as e:
-            error_details = {
-                "error_type": e.__class__.__name__,
-                "message": f"Internal error while executing tool: {str(e)}",
-            }
             return ToolCallResult(
                 tool_call_id=tool_call.id_,
-                content=json.dumps(error_details),
+                content=_format_tool_error(e),
                 error=True,
             )
 
@@ -127,7 +146,7 @@ class SimpleFunctionTool(BaseTool):
         )
 
 
-class AsyncSimpleFunctionTool(AsyncBaseTool):
+class AsyncSimpleFunctionTool(_SimpleFunctionToolBase, AsyncBaseTool):
     """Async simple function calling tool.
 
     Turn a Python function into a tool for an LLM. Uses manual validation for
@@ -146,25 +165,7 @@ class AsyncSimpleFunctionTool(AsyncBaseTool):
             desc (str | None, optional): Description of the function.
                 Defaults to None.
         """
-        self.func = func
-        self._desc = desc
-
-    @property
-    def name(self) -> str:
-        """Name of function tool."""
-        return self.func.__name__
-
-    @property
-    def description(self) -> str:
-        """Description of what this function tool does."""
-        return (
-            self._desc or self.func.__doc__ or f"Tool for {self.func.__name__}"
-        )
-
-    @property
-    def parameters_json_schema(self) -> dict[str, Any]:
-        """JSON schema for tool parameters."""
-        return function_signature_to_json_schema(self.func)
+        super().__init__(func, desc)
 
     async def __call__(
         self,
@@ -184,16 +185,11 @@ class AsyncSimpleFunctionTool(AsyncBaseTool):
             )
 
         try:
-            # execute the function
             res = await self.func(**tool_call.arguments)
         except Exception as e:
-            error_details = {
-                "error_type": e.__class__.__name__,
-                "message": f"Internal error while executing tool: {str(e)}",
-            }
             return ToolCallResult(
                 tool_call_id=tool_call.id_,
-                content=json.dumps(error_details),
+                content=_format_tool_error(e),
                 error=True,
             )
 

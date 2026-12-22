@@ -1,4 +1,5 @@
 """Single concrete Memory class."""
+
 import asyncio
 import inspect
 from typing import Awaitable, Callable, TypeAlias
@@ -8,6 +9,7 @@ from framework.data_structures import Task
 from framework.data_structures.memory import Episode
 
 MetadataFn: TypeAlias = Callable[[Episode], str | Awaitable[str]]
+
 
 class Memory:
     """Episodic memory: owns a store and a metadata pipeline."""
@@ -30,13 +32,14 @@ class Memory:
 
     async def record(self, episode: Episode) -> None:
         """Persist a completed episode."""
-        ep = episode.model_copy(deep=True)
+        ep = episode.model_copy(update={"metadata": dict(episode.metadata)})
         if self.metadata_fns:
 
             async def _call(fn: MetadataFn) -> str:
-                if inspect.iscoroutinefunction(fn):
-                    return await fn(ep)  # type: ignore[no-any-return]
-                return fn(ep)  # type: ignore[return-value]
+                res = fn(ep)
+                if inspect.isawaitable(res):
+                    return await res
+                return res
 
             values = await asyncio.gather(
                 *[_call(fn) for fn in self.metadata_fns.values()],

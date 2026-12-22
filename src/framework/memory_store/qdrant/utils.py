@@ -1,5 +1,7 @@
 """Qdrant data-conversion utilities for episodic memory."""
 
+from datetime import timezone
+
 from qdrant_client import models
 
 from framework.data_structures.memory import Episode
@@ -16,6 +18,9 @@ def episode_to_qdrant_point_struct(
     model_name: str,
 ) -> models.PointStruct:
     """Convert an episode to a Qdrant PointStruct ready for upsert."""
+    completed_at = episode.completed_at
+    if completed_at.tzinfo is None:
+        completed_at = completed_at.replace(tzinfo=timezone.utc)
     return models.PointStruct(
         id=episode.id_,
         vector={
@@ -23,7 +28,7 @@ def episode_to_qdrant_point_struct(
         },
         payload={
             "episode_json": episode.model_dump_json(),
-            "completed_at": episode.completed_at.timestamp(),
+            "completed_at": completed_at.timestamp(),
         },
     )
 

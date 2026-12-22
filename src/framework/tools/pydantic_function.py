@@ -2,15 +2,17 @@
 
 import inspect
 import json
-from typing import Any, Awaitable, Callable, Protocol, get_type_hints
+from typing import Any, Callable, Protocol, get_type_hints
 
 from pydantic import BaseModel
 
 from framework.base.tool import AsyncBaseTool, BaseTool
 from framework.data_structures import ToolCall, ToolCallResult
 
+
 class PydanticFunction(Protocol):
     """PydanticFunction Protocol."""
+
     __name__: str
     __doc__: str | None
 
@@ -21,6 +23,7 @@ class PydanticFunction(Protocol):
 
 class AsyncPydanticFunction(Protocol):
     """Asynchronous PydanticFunction Protocol."""
+
     __name__: str
     __doc__: str | None
 
@@ -29,7 +32,7 @@ class AsyncPydanticFunction(Protocol):
         params: BaseModel,
         *args: Any,
         **kwargs: Any,
-    ) -> Awaitable[Any]:
+    ) -> Any:
         """Asynchronous callable interface."""
         ...  # pragma: no cover
 
@@ -45,7 +48,7 @@ def _validate_pydantic_function(func: Callable) -> type[BaseModel]:
         )
 
     if annotation := type_hints.get("params"):
-        if not issubclass(annotation, BaseModel):
+        if not (isinstance(annotation, type) and issubclass(annotation, BaseModel)):
             msg = (
                 f"Validation of `func` failed: {annotation} is not"
                 " a subclass of `~pydantic.BaseModel`."
@@ -58,18 +61,32 @@ def _validate_pydantic_function(func: Callable) -> type[BaseModel]:
         )
         raise RuntimeError(msg)
 
-    return annotation  # type: ignore [no-any-return]
+    return annotation
 
 
-class PydanticFunctionTool(BaseTool):
-    """Pydantic function calling tool."""
+def _format_tool_error(exc: Exception) -> str:
+    """Serialize an execution exception into a JSON error payload."""
+    return json.dumps(
+        {
+            "error_type": exc.__class__.__name__,
+            "message": f"Internal error while executing tool: {exc}",
+        },
+    )
+
+
+class _PydanticFunctionToolBase:
+    """Shared metadata and schema properties for Pydantic function tools."""
+
+    func: Callable[..., Any]
+    _desc: str | None
+    params_mdl: type[BaseModel]
 
     def __init__(
         self,
-        func: PydanticFunction,
+        func: Callable[..., Any],
         desc: str | None = None,
-    ):
-        """Initialize a PydanticFunctionTool."""
+    ) -> None:
+        """Initialize shared Pydantic function tool attributes."""
         self.func = func
         self._desc = desc
         self.params_mdl = _validate_pydantic_function(func)
@@ -82,14 +99,24 @@ class PydanticFunctionTool(BaseTool):
     @property
     def description(self) -> str:
         """Description of what this function tool does."""
-        return (
-            self._desc or self.func.__doc__ or f"Tool for {self.func.__name__}"
-        )
+        return self._desc or self.func.__doc__ or f"Tool for {self.func.__name__}"
 
     @property
     def parameters_json_schema(self) -> dict[str, Any]:
         """JSON schema for tool parameters."""
         return self.params_mdl.model_json_schema()
+
+
+class PydanticFunctionTool(_PydanticFunctionToolBase, BaseTool):
+    """Pydantic function calling tool."""
+
+    def __init__(
+        self,
+        func: PydanticFunction,
+        desc: str | None = None,
+    ) -> None:
+        """Initialize a PydanticFunctionTool."""
+        super().__init__(func, desc)
 
     def __call__(
         self,
@@ -100,16 +127,11 @@ class PydanticFunctionTool(BaseTool):
         """Execute the function tool with a ToolCall."""
         try:
             params = self.params_mdl.model_validate(tool_call.arguments)
-            # execute the function
             res = self.func(params)
             content = str(res)
             error = False
         except Exception as e:
-            error_details = {
-                "error_type": e.__class__.__name__,
-                "message": f"Internal error while executing tool: {str(e)}",
-            }
-            content = json.dumps(error_details)
+            content = _format_tool_error(e)
             error = True
 
         return ToolCallResult(
@@ -119,34 +141,16 @@ class PydanticFunctionTool(BaseTool):
         )
 
 
-class AsyncPydanticFunctionTool(AsyncBaseTool):
+class AsyncPydanticFunctionTool(_PydanticFunctionToolBase, AsyncBaseTool):
     """Async Pydantic function calling tool."""
+
     def __init__(
         self,
         func: AsyncPydanticFunction,
         desc: str | None = None,
-    ):
+    ) -> None:
         """Initialize an AsyncPydanticFunctionTool."""
-        self.func = func
-        self._desc = desc
-        self.params_mdl = _validate_pydantic_function(func)
-
-    @property
-    def name(self) -> str:
-        """Name of function tool."""
-        return self.func.__name__
-
-    @property
-    def description(self) -> str:
-        """Description of what this function tool does."""
-        return (
-            self._desc or self.func.__doc__ or f"Tool for {self.func.__name__}"
-        )
-
-    @property
-    def parameters_json_schema(self) -> dict[str, Any]:
-        """JSON schema for tool parameters."""
-        return self.params_mdl.model_json_schema()
+        super().__init__(func, desc)
 
     async def __call__(
         self,
@@ -157,16 +161,11 @@ class AsyncPydanticFunctionTool(AsyncBaseTool):
         """Execute the function tool with a ToolCall."""
         try:
             params = self.params_mdl.model_validate(tool_call.arguments)
-            # execute the function
             res = await self.func(params)
             content = str(res)
             error = False
         except Exception as e:
-            error_details = {
-                "error_type": e.__class__.__name__,
-                "message": f"Internal error while executing tool: {str(e)}",
-            }
-            content = json.dumps(error_details)
+            content = _format_tool_error(e)
             error = True
 
         return ToolCallResult(

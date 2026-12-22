@@ -8,9 +8,15 @@ from typing import Any
 
 from ...base.tool import BaseTool
 from ...data_structures import ToolCall, ToolCallResult
+from ..utils import validate_tool_call_arguments
+
 
 class PythonInterpreterTool(BaseTool):
     """A tool for executing a local Python script."""
+
+    def __init__(self, timeout: float = 30.0) -> None:
+        """Initialize the interpreter tool with an execution timeout."""
+        self.timeout = timeout
 
     @property
     def name(self) -> str:
@@ -67,6 +73,16 @@ class PythonInterpreterTool(BaseTool):
         **kwargs: Any,
     ) -> ToolCallResult:
         """Execute the Python interpreter tool."""
+        if validation_error_details := validate_tool_call_arguments(
+            tool_call,
+            self.parameters_json_schema,
+        ):
+            return ToolCallResult(
+                tool_call_id=tool_call.id_,
+                content=json.dumps(validation_error_details),
+                error=True,
+            )
+
         raw_path = tool_call.arguments.get("path")
         code = tool_call.arguments.get("code")
         stdin_text = tool_call.arguments.get("stdin")
@@ -85,6 +101,18 @@ class PythonInterpreterTool(BaseTool):
             )
 
         cwd = Path(raw_cwd) if raw_cwd else None
+        if cwd is not None and not cwd.is_dir():
+            return ToolCallResult(
+                tool_call_id=tool_call.id_,
+                content=json.dumps(
+                    {
+                        "error_type": "FileNotFoundError",
+                        "message": f"Working directory not found: '{raw_cwd}'.",
+                    },
+                ),
+                error=True,
+            )
+
         tmp_path: Path | None = None
 
         if code:
@@ -120,6 +148,20 @@ class PythonInterpreterTool(BaseTool):
                 text=True,
                 input=stdin_text,
                 cwd=cwd,
+                timeout=self.timeout,
+            )
+        except subprocess.TimeoutExpired:
+            return ToolCallResult(
+                tool_call_id=tool_call.id_,
+                content=json.dumps(
+                    {
+                        "error_type": "TimeoutError",
+                        "message": (
+                            f"Script execution timed out after {self.timeout}s."
+                        ),
+                    },
+                ),
+                error=True,
             )
         finally:
             if tmp_path:

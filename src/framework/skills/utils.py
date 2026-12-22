@@ -1,5 +1,4 @@
 """Utility functions for skills."""
-
 from pathlib import Path
 
 from ..data_structures.skill import SkillScope

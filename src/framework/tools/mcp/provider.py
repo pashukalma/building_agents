@@ -105,14 +105,18 @@ class MCPToolProvider:
             session_task = self._session_task
             session_ready_task = asyncio.create_task(self._session_ready.wait())
 
-            # Wait for the first of the these two tasks to complete.
-            # If session_ready_task completes first, then everything is good and
-            # the session created successfully. Otherwise, the session_ready
-            # event was never set, meaning an error was encountered.
-            done, _pending = await asyncio.wait(
-                [session_task, session_ready_task],
-                return_when=asyncio.FIRST_COMPLETED,
-            )
+            try:
+                # Wait for the first of these two tasks to complete.
+                # If session_ready_task completes first, then everything is good
+                # and the session created successfully. Otherwise, the
+                # session_ready event was never set, meaning an error occurred.
+                done, _pending = await asyncio.wait(
+                    [session_task, session_ready_task],
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+            except asyncio.CancelledError:
+                session_ready_task.cancel()
+                raise
 
             if session_task in done:
                 session_ready_task.cancel()  # clean-up session ready task
@@ -121,9 +125,7 @@ class MCPToolProvider:
 
     async def get_tools(self) -> list["MCPTool"]:
         """Fetch tools from the MCP server and create MCPTool instances."""
-        from llm_agents_from_scratch.tools.mcp.tool import (  # noqa: PLC0415
-            MCPTool,
-        )
+        from .tool import MCPTool  # noqa: PLC0415
 
         session = await self.session()
         response = await session.list_tools()
@@ -133,7 +135,7 @@ class MCPToolProvider:
                 provider=self,
                 name=f"mcp__{self.name}__{tool.name}",
                 desc=tool.description or "",
-                params_json_schema=tool.input_schema,
+                params_json_schema=tool.inputSchema,
                 additional_annotations=tool.annotations,
             )
             for tool in response.tools

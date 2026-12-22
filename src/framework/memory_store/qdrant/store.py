@@ -60,9 +60,8 @@ class QdrantMemoryStore(BaseMemoryStore):
         )
         self._collection_ready = True
 
-    async def write(self, episode: Episode) -> None:
-        """Embed and persist an episode to the Qdrant collection."""
-        await self._ensure_collection()
+    async def _upsert_episode(self, episode: Episode) -> None:
+        """Embed and upsert a single episode into the Qdrant collection."""
         text = self._key_fn(episode)
         await self._client.upsert(
             collection_name=self._collection_name,
@@ -76,19 +75,32 @@ class QdrantMemoryStore(BaseMemoryStore):
             ],
         )
 
-    async def _read_recent(self, n: int) -> list[Episode]:
-        """Return the N most recently recorded episodes."""
+    async def write(self, episode: Episode) -> None:
+        """Embed and persist an episode to the Qdrant collection."""
         await self._ensure_collection()
-        recent_points, _ = await self._client.scroll(
+        await self._upsert_episode(episode)
+
+    async def _scroll_by_time(
+        self,
+        limit: int,
+        direction: models.Direction,
+    ) -> list[Episode]:
+        """Scroll episodes ordered by `completed_at`."""
+        await self._ensure_collection()
+        points, _ = await self._client.scroll(
             collection_name=self._collection_name,
             with_payload=True,
-            limit=n,
+            limit=limit,
             order_by=models.OrderBy(
                 key="completed_at",
-                direction=models.Direction.DESC,
+                direction=direction,
             ),
         )
-        return [qdrant_point_to_episode(p) for p in recent_points]
+        return [qdrant_point_to_episode(p) for p in points]
+
+    async def _read_recent(self, n: int) -> list[Episode]:
+        """Return the N most recently recorded episodes."""
+        return await self._scroll_by_time(n, models.Direction.DESC)
 
     async def count(self) -> int:
         """Return the total number of episodes in the store."""
@@ -122,18 +134,7 @@ class QdrantMemoryStore(BaseMemoryStore):
             raise EpisodeNotFoundError(
                 f"Episode '{episode.id_}' not found in QdrantMemoryStore.",
             )
-        text = self._key_fn(episode)
-        await self._client.upsert(
-            collection_name=self._collection_name,
-            points=[
-                episode_to_qdrant_point_struct(
-                    episode,
-                    text,
-                    self._client.get_vector_field_name(),
-                    self._client.embedding_model_name,
-                ),
-            ],
-        )
+        await self._upsert_episode(episode)
 
     async def summary(self) -> str:
         """Return a human-readable summary of the store contents."""
@@ -143,9 +144,8 @@ class QdrantMemoryStore(BaseMemoryStore):
             f" | collection={self._collection_name}",
         ]
         if total > 0:
-            episodes = await self._read_recent(total)
-            newest = episodes[0]
-            oldest = episodes[-1]
+            newest = (await self._scroll_by_time(1, models.Direction.DESC))[0]
+            oldest = (await self._scroll_by_time(1, models.Direction.ASC))[0]
             lines.append(
                 f"  newest: {str(newest.completed_at)[:19]}"
                 f" | {newest.task.instruction[:60]}",
@@ -161,7 +161,7 @@ class QdrantMemoryStore(BaseMemoryStore):
         query: str,
         **kwargs: Any,
     ) -> list[Episode]:
-        """Return the top  max_results episodes most similar to query."""
+        """Return the top max_results episodes most similar to query."""
         await self._ensure_collection()
         similar_points = (
             await self._client.query_points(
