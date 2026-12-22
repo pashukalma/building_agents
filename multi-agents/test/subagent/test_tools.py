@@ -1,4 +1,4 @@
-"""Tests for framework.subagents.tools."""
+"""Tests for framework.subagent.tools."""
 
 import json
 from types import SimpleNamespace
@@ -7,10 +7,10 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from framework.data_structures import ToolCall
-from framework.data_structures.skill import SkillScope
+from framework.data_structures.skills import SkillScope
 from framework.logger import current_subagent_name
-from framework.subagents.spec import SubAgentSpec
-from framework.subagents.tools import UseSubAgentTool
+from framework.subagent.spec import SubAgentSpec
+from framework.subagent.tools import UseSubAgentTool
 
 
 def _make_spec(

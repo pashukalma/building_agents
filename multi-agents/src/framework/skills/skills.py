@@ -3,7 +3,7 @@
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
-from ..data_structures.skill import SkillFrontmatter, SkillScope
+from ..data_structures.skills import SkillFrontmatter, SkillScope
 from ..errors import (
     EmptySkillBodyError,
     InvalidFrontmatterError,

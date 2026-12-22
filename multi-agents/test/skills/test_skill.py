@@ -1,16 +1,16 @@
-"""Tests for framework.skills.skill."""
+"""Tests for framework.skills.skills."""
 
 from pathlib import Path
 
 import pytest
 
-from framework.data_structures.skill import SkillFrontmatter, SkillScope
+from framework.data_structures.skills import SkillFrontmatter, SkillScope
 from framework.errors import (
     EmptySkillBodyError,
     InvalidFrontmatterError,
     SkillValidationError,
 )
-from framework.skills.skill import Skill
+from framework.skills.skills import Skill
 
 
 def _make_skill(

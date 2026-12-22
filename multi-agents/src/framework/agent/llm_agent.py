@@ -27,7 +27,7 @@ from framework.data_structures import (
     ToolCallResult,
 )
 from framework.data_structures.memory import Episode
-from framework.data_structures.skill import SkillScope
+from framework.data_structures.skills import SkillScope
 from framework.errors import (
     LLMAgentError,
     MaxStepsReachedError,
@@ -41,14 +41,14 @@ from framework.skills.constants import (
     EXPLICIT_SKILL_ACTIVATION_WITH_PROMPT_TEMPLATE,
 )
 from framework.skills.discovery import discover_skills
-from framework.skills.skill import Skill
+from framework.skills.skills import Skill
 from framework.skills.tools import UseSkillTool
 
 from .templates import LLMAgentTemplates, default_templates
 
 if TYPE_CHECKING:
-    from framework.subagents.spec import SubAgentSpec
-    from framework.subagents.tools import UseSubAgentTool
+    from framework.subagent.spec import SubAgentSpec
+    from framework.subagent.tools import UseSubAgentTool
 
 
 def _prompt_for_approval(task_result: TaskResult) -> ApprovalResult:
@@ -172,7 +172,7 @@ class LLMAgent:
             # added in ch09
             self._use_subagent_tool: "UseSubAgentTool | None"
             if self.llm_agent.subagents_registry:
-                from framework.subagents.tools import (  # noqa: PLC0415
+                from framework.subagent.tools import (  # noqa: PLC0415
                     UseSubAgentTool,
                 )
 

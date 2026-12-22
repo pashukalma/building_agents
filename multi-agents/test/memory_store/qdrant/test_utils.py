@@ -1,4 +1,4 @@
-"""Tests for framework.memory_stores.qdrant.utils."""
+"""Tests for framework.memory_store.qdrant.utils."""
 
 from datetime import datetime, timezone
 
@@ -8,11 +8,11 @@ from qdrant_client import models
 
 from framework.data_structures.agent import Task
 from framework.data_structures.memory import Episode
-from framework.memory_stores.qdrant.errors import (
+from framework.memory_store.qdrant.errors import (
     QdrantEpisodeJsonMissingError,
     QdrantPointPayloadMissingError,
 )
-from framework.memory_stores.qdrant.utils import (
+from framework.memory_store.qdrant.utils import (
     episode_to_qdrant_point_struct,
     qdrant_point_to_episode,
 )

@@ -1,7 +1,7 @@
 """Errors for Gemini integration."""
-from framework.errors.core import LLMAgentsFromScratchError
+from framework.errors.core import LLMAgentsError
 
-class GeminiIntegrationError(LLMAgentsFromScratchError):
+class GeminiIntegrationError(LLMAgentsError):
     """Base error for all Gemini integration exceptions."""
 
 class DataConversionError(GeminiIntegrationError):

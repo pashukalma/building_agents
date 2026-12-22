@@ -1,4 +1,4 @@
-"""Tests for framework.memory_stores.json."""
+"""Tests for framework.memory_store.json."""
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -8,7 +8,7 @@ import pytest
 from framework.data_structures.agent import Task, TaskResult
 from framework.data_structures.memory import Episode, RecallMode
 from framework.errors import EpisodeNotFoundError
-from framework.memory_stores.json import JSONMemoryStore
+from framework.memory_store.json import JSONMemoryStore
 
 
 def _make_episode(

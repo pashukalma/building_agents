@@ -1,9 +1,9 @@
 """Errors for Qdrant memory store integration."""
 
-from framework.errors.core import LLMAgentsFromScratchError
+from framework.errors.core import LLMAgentsError
 
 
-class QdrantMemoryStoreError(LLMAgentsFromScratchError):
+class QdrantMemoryStoreError(LLMAgentsError):
     """Base error for all Qdrant memory store exceptions."""
 
     pass

@@ -3,7 +3,7 @@
 from xml.sax.saxutils import escape
 
 from framework.agent import LLMAgentBuilder
-from framework.data_structures.skill import SkillScope
+from framework.data_structures.skills import SkillScope
 
 from .constants import CATALOG_SPEC_TEMPLATE
 

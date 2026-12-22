@@ -8,7 +8,7 @@ from ..base.tool import BaseTool
 from ..data_structures import ToolCall, ToolCallResult
 from ..errors import SkillValidationError
 from .constants import ACTIVATION_CONTENT_TEMPLATE, SKILL_RESOURCES_TEMPLATE
-from .skill import Skill
+from .skills import Skill
 
 
 class UseSkillTool(BaseTool):

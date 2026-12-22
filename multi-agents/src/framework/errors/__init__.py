@@ -4,7 +4,7 @@ from .core import (LLMAgentsError,LLMAgentsWarning,MissingExtraError,)
 from .mcp import MCPError, MCPWarning, MissingMCPServerParamsError
 from .memory_store import (EpisodeNotFoundError, MaxResultsExceededWarning, MemoryStoreError, MemoryStoreWarning,)
 from .notebook_utils import NotebookUtilsError, UnsupportedProviderError
-from .skill import (EmptySkillBodyError,InvalidFrontmatterError, MissingSkillMdError, NameMismatchWarning, NameTooLongWarning, SkillsError, SkillShadowedWarning, SkillSkippedWarning, SkillsWarning, SkillValidationError, SkillValidationWarning,)
+from .skills import (EmptySkillBodyError,InvalidFrontmatterError, MissingSkillMdError, NameMismatchWarning, NameTooLongWarning, SkillsError, SkillShadowedWarning, SkillSkippedWarning, SkillsWarning, SkillValidationError, SkillValidationWarning,)
 from .task_handler import RecordMemoryError, TaskHandlerError
 
 __all__ = [

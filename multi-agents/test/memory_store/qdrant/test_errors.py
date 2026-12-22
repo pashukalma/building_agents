@@ -1,7 +1,7 @@
-"""Tests for framework.memory_stores.qdrant.errors."""
+"""Tests for framework.memory_store.qdrant.errors."""
 
-from framework.errors.core import LLMAgentsFromScratchError
-from framework.memory_stores.qdrant.errors import (
+from framework.errors.core import LLMAgentsError
+from framework.memory_store.qdrant.errors import (
     QdrantEpisodeJsonMissingError,
     QdrantMemoryStoreError,
     QdrantPointPayloadError,
@@ -11,7 +11,7 @@ from framework.memory_stores.qdrant.errors import (
 
 class TestQdrantErrorHierarchy:
     def test_base_inherits_from_framework_error(self) -> None:
-        assert issubclass(QdrantMemoryStoreError, LLMAgentsFromScratchError)
+        assert issubclass(QdrantMemoryStoreError, LLMAgentsError)
 
     def test_payload_error_hierarchy(self) -> None:
         assert issubclass(QdrantPointPayloadError, QdrantMemoryStoreError)

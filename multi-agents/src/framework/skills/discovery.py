@@ -6,7 +6,7 @@ import warnings
 from pydantic import ValidationError
 import yaml
 
-from ..data_structures.skill import SkillFrontmatter, SkillScope
+from ..data_structures.skills import SkillFrontmatter, SkillScope
 from ..errors import (
     EmptySkillBodyError,
     InvalidFrontmatterError,
@@ -19,7 +19,7 @@ from ..errors import (
     SkillValidationWarning,
 )
 from .constants import MAX_NAME_LENGTH
-from .skill import Skill
+from .skills import Skill
 from .utils import get_skills_path
 
 

@@ -17,7 +17,7 @@ from framework.tools.mcp import MCPToolProvider
 from .llm_agent import LLMAgent
 
 if TYPE_CHECKING:
-    from framework.subagents.spec import SubAgentSpec
+    from framework.subagent.spec import SubAgentSpec
 
 
 class LLMAgentBuilder:

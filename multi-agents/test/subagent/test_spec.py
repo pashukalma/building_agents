@@ -1,9 +1,9 @@
-"""Tests for framework.subagents.spec."""
+"""Tests for framework.subagent.spec."""
 
 from unittest.mock import MagicMock
 
-from framework.data_structures.skill import SkillScope
-from framework.subagents.spec import SubAgentSpec
+from framework.data_structures.skills import SkillScope
+from framework.subagent.spec import SubAgentSpec
 
 
 class TestSubAgentSpec:

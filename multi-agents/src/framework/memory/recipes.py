@@ -5,7 +5,7 @@ from pathlib import Path
 from framework.base.llm import BaseLLM
 from framework.data_structures.memory import Episode
 from framework.memory.memory import Memory
-from framework.memory_stores import JSONMemoryStore, QdrantMemoryStore
+from framework.memory_store import JSONMemoryStore, QdrantMemoryStore
 
 _REFLECTION_TEMPLATE = """\
 You just completed the following task.

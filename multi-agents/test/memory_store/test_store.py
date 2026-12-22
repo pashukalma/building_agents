@@ -1,4 +1,4 @@
-"""Tests for framework.memory_stores.qdrant.store."""
+"""Tests for framework.memory_store.qdrant.store."""
 
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -10,7 +10,7 @@ from qdrant_client import models
 from framework.data_structures.agent import Task
 from framework.data_structures.memory import Episode, RecallMode
 from framework.errors import EpisodeNotFoundError
-from framework.memory_stores.qdrant.store import QdrantMemoryStore
+from framework.memory_store.qdrant.store import QdrantMemoryStore
 
 
 class FakeAsyncQdrantClient:

@@ -12,7 +12,7 @@ from framework.memory.recipes import (
     reflective_memory,
     similarity_memory,
 )
-from framework.memory_stores import JSONMemoryStore
+from framework.memory_store import JSONMemoryStore
 
 
 class TestMemoryRecipes:

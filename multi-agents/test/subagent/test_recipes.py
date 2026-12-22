@@ -1,14 +1,14 @@
-"""Tests for framework.subagents.recipes."""
+"""Tests for framework.subagent.recipes."""
 
 from unittest.mock import MagicMock
 
-from framework.subagents.constants import (
+from framework.subagent.constants import (
     EXPLORE_MAX_STEPS,
     EXPLORE_NAME,
     GENERAL_MAX_STEPS,
     GENERAL_NAME,
 )
-from framework.subagents.recipes import explore_subagent, general_subagent
+from framework.subagent.recipes import explore_subagent, general_subagent
 from framework.tools.default import DEFAULT_TOOLS, ReadFileTool
 
 

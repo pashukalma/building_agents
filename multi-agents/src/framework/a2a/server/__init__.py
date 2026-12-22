@@ -1,14 +1,14 @@
-"""A2A module."""
+"""A2A server-side module."""
 
-from .client import A2AAgentSpec, UseA2AAgentTool
-from .server import (LLMAgentA2AExecutor, StreamingLLMAgentA2AExecutor, 
-    build_agent_card, build_streaming_agent_card,)
+from .executor import LLMAgentA2AExecutor, build_agent_card
+from .streaming_executor import (
+    StreamingLLMAgentA2AExecutor,
+    build_streaming_agent_card,
+)
 
 __all__ = [
-    "A2AAgentSpec",
     "LLMAgentA2AExecutor",
     "StreamingLLMAgentA2AExecutor",
-    "UseA2AAgentTool",
     "build_agent_card",
     "build_streaming_agent_card",
 ]

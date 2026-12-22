@@ -9,7 +9,7 @@ from .agent import (
 )
 from .llm import ChatMessage, ChatRole, CompleteResult
 from .memory import Episode, EpisodeFormatMode, RecallMode
-from .skills import SkillFormatter, SkillsScope
+from .skills import SkillFrontmatter, SkillScope
 from .tool import ToolCall, ToolCallResult
 
 __all__ = [
@@ -30,8 +30,8 @@ __all__ = [
     "EpisodeFormatMode",
     "RecallMode",
     # skills
-    "SkillFormatter",
-    "SkillsScope",
+    "SkillFrontmatter",
+    "SkillScope",
     # tool
     "ToolCall",
     "ToolCallResult",

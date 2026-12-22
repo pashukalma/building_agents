@@ -1,7 +1,7 @@
 """Utility functions for skills."""
 from pathlib import Path
 
-from ..data_structures.skill import SkillScope
+from ..data_structures.skills import SkillScope
 from .constants import SKILL_SUBDIR
 
 def get_skills_path(scope: SkillScope) -> Path:

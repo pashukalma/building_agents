@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import pytest
 
-from framework.data_structures.skill import SkillScope
+from framework.data_structures.skills import SkillScope
 from framework.errors import (
     EmptySkillBodyError,
     InvalidFrontmatterError,

@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 
 from framework.data_structures import ToolCall
-from framework.data_structures.skill import SkillFrontmatter, SkillScope
-from framework.skills.skill import Skill
+from framework.data_structures.skills import SkillFrontmatter, SkillScope
+from framework.skills.skills import Skill
 from framework.skills.tools import UseSkillTool
 
 

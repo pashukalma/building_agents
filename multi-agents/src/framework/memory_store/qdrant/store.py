@@ -11,7 +11,7 @@ from framework.data_structures.memory import (
     RecallMode,
 )
 from framework.errors import EpisodeNotFoundError
-from framework.memory_stores.qdrant.utils import (
+from framework.memory_store.qdrant.utils import (
     episode_to_qdrant_point_struct,
     qdrant_point_to_episode,
 )

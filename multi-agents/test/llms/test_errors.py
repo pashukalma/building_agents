@@ -1,6 +1,6 @@
 """Tests for framework.llms.errors."""
 
-from framework.errors.core import LLMAgentsFromScratchError
+from framework.errors.core import LLMAgentsError
 from framework.llms.errors import (
     DataConversionError,
     GeminiIntegrationError,
@@ -10,7 +10,7 @@ from framework.llms.errors import (
 
 class TestGeminiErrorHierarchy:
     def test_base_inherits_from_framework_error(self) -> None:
-        assert issubclass(GeminiIntegrationError, LLMAgentsFromScratchError)
+        assert issubclass(GeminiIntegrationError, LLMAgentsError)
 
     def test_subclasses_inherit_from_base(self) -> None:
         assert issubclass(DataConversionError, GeminiIntegrationError)

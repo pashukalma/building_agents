@@ -1,5 +1,5 @@
 """Memory implementations."""
-from framework.memory_stores import (
+from framework.memory_store import (
     JSONMemoryStore,
     QdrantMemoryStore,
 )

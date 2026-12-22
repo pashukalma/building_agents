@@ -5,7 +5,7 @@ from datetime import timezone
 from qdrant_client import models
 
 from framework.data_structures.memory import Episode
-from framework.memory_stores.qdrant.errors import (
+from framework.memory_store.qdrant.errors import (
     QdrantEpisodeJsonMissingError,
     QdrantPointPayloadMissingError,
 )
