@@ -8,7 +8,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from framework.logger import get_logger  # TODO: verify logger export name in src/framework/logger.py
+from framework.logger import get_logger  # verify logger export name in src/framework/logger.py
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CAPSTONE_ROOT = PROJECT_ROOT / "capstone"
@@ -31,7 +31,7 @@ class CapstoneConfig:
 def build_llm(config: CapstoneConfig | None = None):
     """Instantiate the framework LLM wrapper.
 
-    # TODO: align class name and constructor args with src/framework/llms/llm.py.
+    # align class name and constructor args with src/framework/llms/llm.py.
     """
     cfg = config or CapstoneConfig()
     from framework.llms.llm import LLM

@@ -4,7 +4,7 @@ import os
 
 from capstone.common.config import CapstoneConfig, build_llm, logger
 
-# TODO: align exact class/factory names with src/framework/
+# align exact class/factory names with src/framework/
 from framework.a2a.client.spec import A2AAgentSpec
 from framework.a2a.client.tools import build_a2a_tools
 from framework.agent.builder import AgentBuilder
@@ -48,7 +48,7 @@ def create_a2a_orchestrator(
     research_url = research_agent_url or os.getenv("A2A_RESEARCH_URL", "http://localhost:8001")
     memory_url = memory_agent_url or os.getenv("A2A_MEMORY_URL", "http://localhost:8002")
 
-    # TODO: verify A2AAgentSpec fields in src/framework/a2a/client/spec.py
+    #verify A2AAgentSpec fields in src/framework/a2a/client/spec.py
     specs = [
         A2AAgentSpec(
             name="research_agent",
@@ -69,10 +69,11 @@ def create_a2a_orchestrator(
         research_url,
         memory_url,
     )
-    # TODO: verify tool adapter function in src/framework/a2a/client/tools.py
+
+    #verify tool adapter function in src/framework/a2a/client/tools.py
     a2a_tools = build_a2a_tools(specs)
 
-    # TODO: verify builder methods in src/framework/agent/builder.py
+    #verify builder methods in src/framework/agent/builder.py
     orchestrator = (
         AgentBuilder()
         .with_name("a2a_orchestrator")

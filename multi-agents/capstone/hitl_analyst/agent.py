@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from capstone.common.config import CapstoneConfig, build_llm, logger
 
-# TODO: align exact class/factory names with src/framework/
+# align exact class/factory names with src/framework/
 # Expected/drafted signatures:
 # class AgentBuilder:
 #     def with_name(self, name: str) -> "AgentBuilder": ...
@@ -48,7 +48,7 @@ def create_hitl_analyst(config: CapstoneConfig | None = None):
 
     logger.info("Building HITL Data Analyst with model=%s", cfg.model_name)
 
-    # TODO: adjust builder method chain to match src/framework/agent/builder.py
+    # adjust builder method chain to match src/framework/agent/builder.py
     agent = (
         AgentBuilder()
         .with_name("hitl_data_analyst")

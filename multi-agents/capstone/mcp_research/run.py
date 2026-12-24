@@ -24,7 +24,7 @@ def run_research(
     agent = create_mcp_research_agent(config=cfg, use_qdrant=use_qdrant)
     logger.info("Running research query: %s", query)
 
-    # TODO: align invocation method (.run / .arun / .invoke) with src/framework/agent/llm_agent.py
+    # align invocation method (.run / .arun / .invoke) with src/framework/agent/llm_agent.py
     return agent.run(query)
 
 

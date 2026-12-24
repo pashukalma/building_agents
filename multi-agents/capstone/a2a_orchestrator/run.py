@@ -22,7 +22,7 @@ def run_a2a_orchestration(
     )
     logger.info("Starting A2A orchestration for task: %s", task)
 
-    # TODO: align invocation method (.run / .arun / .invoke) with src/framework/agent/llm_agent.py
+    # align invocation method (.run / .arun / .invoke) with src/framework/agent/llm_agent.py
     # Expected/drafted signature:
     # class LLMAgent:
     #     def run(self, prompt: str, **kwargs) -> str: ...

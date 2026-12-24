@@ -4,7 +4,7 @@ from pathlib import Path
 
 from capstone.common.config import CapstoneConfig, build_llm, logger
 
-# TODO: align exact class/factory names with src/framework/
+# align exact class/factory names with src/framework/
 from framework.agent.builder import AgentBuilder
 from framework.memory.memory import Memory
 from framework.memory_store.json import JsonMemoryStore
@@ -38,7 +38,7 @@ def build_memory(cfg: CapstoneConfig, use_qdrant: bool = False):
     """Create a Memory instance backed by either Qdrant or local JSON."""
     if use_qdrant:
         logger.info("Initializing Qdrant memory store at %s", cfg.qdrant_url)
-        # TODO: verify QdrantMemoryStore constructor args in src/framework/memory_store/qdrant/store.py
+        # verify QdrantMemoryStore constructor args in src/framework/memory_store/qdrant/store.py
         store = QdrantMemoryStore(
             url=cfg.qdrant_url,
             collection_name="capstone_research",
@@ -47,10 +47,10 @@ def build_memory(cfg: CapstoneConfig, use_qdrant: bool = False):
         cfg.memory_dir.mkdir(parents=True, exist_ok=True)
         store_path = Path(cfg.memory_dir) / "research_memory.json"
         logger.info("Initializing JSON memory store at %s", store_path)
-        # TODO: verify JsonMemoryStore constructor args in src/framework/memory_store/json.py
+        # verify JsonMemoryStore constructor args in src/framework/memory_store/json.py
         store = JsonMemoryStore(file_path=store_path)
 
-    # TODO: verify Memory constructor / recipe helper in src/framework/memory/
+    # verify Memory constructor / recipe helper in src/framework/memory/
     return Memory(store=store)
 
 
@@ -67,11 +67,11 @@ def create_mcp_research_agent(
     memory = build_memory(cfg, use_qdrant=use_qdrant)
 
     logger.info("Connecting to MCP server at %s", cfg.mcp_server_url)
-    # TODO: verify MCPToolProvider initialization & tool loading in src/framework/tools/mcp/provider.py
+    # verify MCPToolProvider initialization & tool loading in src/framework/tools/mcp/provider.py
     mcp_provider = MCPToolProvider(server_url=cfg.mcp_server_url)
     mcp_tools = mcp_provider.get_tools()
 
-    # TODO: verify builder methods in src/framework/agent/builder.py
+    # verify builder methods in src/framework/agent/builder.py
     agent = (
         AgentBuilder()
         .with_name("mcp_research_assistant")

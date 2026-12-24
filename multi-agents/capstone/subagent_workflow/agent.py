@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from capstone.common.config import CapstoneConfig, build_llm, logger
 
-# TODO: align exact class/factory names with src/framework/
+# align exact class/factory names with src/framework/
 from framework.agent.builder import AgentBuilder
 from framework.skills.discovery import discover_skills
 from framework.subagent.spec import SubAgentSpec
@@ -50,7 +50,7 @@ Synthesize the final answer clearly for the user.
 
 def _build_subagents(cfg: CapstoneConfig, llm):
     """Instantiate the local planner, coder, and reviewer sub-agents."""
-    # TODO: verify builder methods in src/framework/agent/builder.py
+    # verify builder methods in src/framework/agent/builder.py
     planner_agent = (
         AgentBuilder()
         .with_name("planner")
@@ -59,7 +59,7 @@ def _build_subagents(cfg: CapstoneConfig, llm):
         .build()
     )
 
-    # TODO: verify tool constructors in src/framework/tools/default/
+    # verify tool constructors in src/framework/tools/default/
     coder_agent = (
         AgentBuilder()
         .with_name("coder")
@@ -69,7 +69,7 @@ def _build_subagents(cfg: CapstoneConfig, llm):
         .build()
     )
 
-    # TODO: verify skill discovery API in src/framework/skills/discovery.py
+    # verify skill discovery API in src/framework/skills/discovery.py
     review_skills = discover_skills()
     reviewer_agent = (
         AgentBuilder()
@@ -80,7 +80,7 @@ def _build_subagents(cfg: CapstoneConfig, llm):
         .build()
     )
 
-    # TODO: verify SubAgentSpec fields in src/framework/subagent/spec.py
+    # verify SubAgentSpec fields in src/framework/subagent/spec.py
     return [
         SubAgentSpec(
             name="planner",
@@ -108,11 +108,11 @@ def create_subagent_coordinator(config: CapstoneConfig | None = None):
     logger.info("Building sub-agent specs (planner, coder, reviewer)")
     specs = _build_subagents(cfg, llm)
 
-    # TODO: verify sub-agent tool adapter in src/framework/subagent/tools.py
+    # verify sub-agent tool adapter in src/framework/subagent/tools.py
     subagent_tools = build_subagent_tools(specs)
 
     logger.info("Building Coordinator Agent with model=%s", cfg.model_name)
-    # TODO: verify builder methods in src/framework/agent/builder.py
+    # verify builder methods in src/framework/agent/builder.py
     coordinator = (
         AgentBuilder()
         .with_name("subagent_coordinator")

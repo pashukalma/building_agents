@@ -3,7 +3,7 @@ from __future__ import annotations
 from capstone.02_mcp_research.agent import build_memory, create_mcp_research_agent
 from capstone.common.config import CapstoneConfig, build_llm, logger
 
-# TODO: align exact class/factory names with src/framework/
+# align exact class/factory names with src/framework/
 from framework.a2a.server.executor import A2AAgentExecutor
 from framework.a2a.server.streaming_executor import A2AStreamingAgentExecutor
 from framework.agent.builder import AgentBuilder
@@ -29,7 +29,7 @@ def create_memory_agent(config: CapstoneConfig | None = None, use_qdrant: bool =
     llm = build_llm(cfg)
     memory = build_memory(cfg, use_qdrant=use_qdrant)
 
-    # TODO: verify builder methods in src/framework/agent/builder.py
+    # verify builder methods in src/framework/agent/builder.py
     return (
         AgentBuilder()
         .with_name("a2a_memory_agent")
@@ -53,7 +53,7 @@ def build_a2a_executors(
     executor_cls = A2AStreamingAgentExecutor if streaming else A2AAgentExecutor
     logger.info("Creating A2A executors using %s", executor_cls.__name__)
 
-    # TODO: verify executor constructor args in src/framework/a2a/server/
+    # verify executor constructor args in src/framework/a2a/server/
     return {
         "research": executor_cls(agent=research_agent),
         "memory": executor_cls(agent=memory_agent),

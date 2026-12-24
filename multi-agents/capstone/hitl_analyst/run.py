@@ -17,7 +17,7 @@ def run_analysis(file_path: str | Path, task: str, config: CapstoneConfig | None
     prompt = f"Dataset path: {target}\n\nTask: {task}"
 
     logger.info("Starting analysis on %s", target)
-    # TODO: align invocation method (.run / .arun / .invoke) with src/framework/agent/llm_agent.py
+    # align invocation method (.run / .arun / .invoke) with src/framework/agent/llm_agent.py
     result = agent.run(prompt)
     return result
 
